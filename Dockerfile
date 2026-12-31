@@ -3,10 +3,10 @@
 #
 # Build locally (data/ is git-ignored, so CI cannot build this yet):
 #   docker build --platform linux/arm64 --provenance=false -t mitos-rag-api .
-FROM ghcr.io/astral-sh/uv:0.11.7 AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
 
 FROM public.ecr.aws/docker/library/python:3.12-slim
-COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:1.0.1 /lambda-adapter /opt/extensions/lambda-adapter
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0 /lambda-adapter /opt/extensions/lambda-adapter
 COPY --from=uv /uv /bin/uv
 
 WORKDIR /app

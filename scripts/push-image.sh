@@ -13,6 +13,6 @@ if [[ -n "$(git status --porcelain)" ]]; then
 fi
 
 aws ecr get-login-password --region "$region" | docker login --username AWS --password-stdin "${repo%%/*}" >&2
-docker build --platform linux/arm64 --provenance=false -t "${repo}:${tag}" . >&2
+docker build --pull --platform linux/arm64 --provenance=false -t "${repo}:${tag}" . >&2
 docker push "${repo}:${tag}" >&2
 echo "$tag"
