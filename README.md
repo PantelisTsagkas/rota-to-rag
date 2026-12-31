@@ -2,13 +2,17 @@
 
 **Ask about a Greek public service in everyday Greek, and get a grounded answer with the official source.**
 
-**Live demo: [rotato.pantelis-tsagkas.com](https://rotato.pantelis-tsagkas.com)** (an independent demo, not an official government service; 15 questions a day for the whole site)
+**Live demo: [rotato.pantelis-tsagkas.com](https://rotato.pantelis-tsagkas.com)** (an independent demo, not an official government service; 50 questions a day for the whole site)
 
 **Status: ACTIVE.** Deployed on AWS. Retrieval, answers and the answer checker are evaluated on a held-out test set, and the known weak spots are listed under [Limitations](#limitations).
 
 <img src="docs/media/home.png" alt="The Ρώτα το home page on a phone: a question box, frequent questions and a privacy notice" width="250"> <img src="docs/media/answer-id-card.png" alt="An answer to 'my ID card is old and I want a new one, what do I need?': the official procedure name, fact tiles for how to apply, duration and validity, then the fees and documents" width="250"> <img src="docs/media/answer-id-card-source.png" alt="The end of the same answer: processing time, validity, the official Mitos page as the source, a feedback question and the Mitos credit" width="250">
 
 *Everyday wording in, the official procedure out: «Η ταυτότητά μου είναι παλιά και θέλω να βγάλω καινούργια» is answered from «Αντικατάσταση δελτίου ταυτότητας παλαιού τύπου», with every fee checked against the registry and a link to the official page.*
+
+<img src="docs/media/home-laptop.png" alt="The Ρώτα το home page on a laptop: the question box on the left and the frequent questions in a panel on the right" width="770">
+
+*The same page on a laptop.*
 
 ## The problem
 
@@ -76,7 +80,7 @@ The eval set is small and was written with Claude Code from the registry, not co
 
 - **Serverless, all in Terraform.** Lambda (arm64 container with the Lambda Web Adapter) behind an IAM-authenticated Function URL, reached only through CloudFront with origin access control. The UI sits in a private S3 bucket. Limits, the one-at-a-time lease and feedback live in DynamoDB. An account budget alarm sits in its own Terraform root ([013](docs/decisions/013-hosting.md), [docs/well-architected.md](docs/well-architected.md)).
 - **Cost.** About $0.05 per question, measured on the live site. Idle, the demo costs about $0.03 a month. The whole build, every eval run included, cost about $7.30 in AWS before tax (Cost Explorer).
-- **Cost and abuse limits.** 15 questions a day for the whole site, 3 per visitor per minute, 300 characters, one question at a time. If the visitor leaves, the model calls that have not started are skipped.
+- **Cost and abuse limits.** 50 questions a day for the whole site (15 by default in Terraform, set with `daily_questions`), 3 per visitor per minute, 300 characters, one question at a time. If the visitor leaves, the model calls that have not started are skipped.
 - **Latency.** First answer text after about 5 s, the full answer after 16 to 19 s (Sonnet writes about 55 to 70 tokens a second), measured on single questions. A cold start adds about 6 s.
 - **Privacy by design.** Questions are not stored or logged anywhere: logs carry status, cost and timings only. The models run through Amazon Bedrock in EU regions, with model invocation logging off; AWS does not use the content for training or share it with the model providers. The visitor's IP is kept only as a hash for a couple of minutes, for the rate limit. Feedback keeps a yes or no and a fixed reason, without the question ([014](docs/decisions/014-answer-feedback.md)).
 
@@ -190,10 +194,11 @@ src/mitos_rag/
   answer.py       mitos-ask: evidence, structured answer from Claude, sources and attribution
   api.py          mitos-api: FastAPI /ask and /ask/stream with limits and Greek errors; serves web/
   dynamo.py       limits and the one-at-a-time lease in DynamoDB, for Lambda
+  feedback.py     mitos-feedback: summary of the yes or no votes
   validate.py     code checks on citations, typed facts, amounts and durations
   answer_eval.py  mitos-answer-eval: status, citations, facts, cost and latency
   evaluate.py     mitos-eval: hit@k, MRR, recall@k on eval/
-web/              mobile-first Greek UI: static HTML, CSS and JS over /ask/stream, no build step
+web/              mobile-first Greek UI, two columns on laptops: static HTML, CSS and JS over /ask/stream, no build step
 eval/             dev and held-out test questions
 tests/            pytest, no real network calls (httpx.MockTransport, botocore Stubber)
 docs/             PRD, decision records, Well-Architected notes

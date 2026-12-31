@@ -51,7 +51,7 @@ Last reviewed: 2026-10-22. Deployed: the account budget (`terraform/account`), t
 | Account budget alarm | Done: 40 USD per month, alerts at 50% and 80% of actual spend and at 100% of forecast. |
 | Price checked before every paid call or new service | Done, and recorded in `docs/decisions/` and CLAUDE.md. |
 | Idle cost near zero | Done: the vector index costs about $0.02 a month and the demo's container image about $0.03 (ECR); Lambda, DynamoDB on demand, CloudFront and S3 cost nothing idle. Fargate with a load balancer would have been about $37 to $43 a month (013). |
-| Token and request caps per answer | Partly done (006): `max_tokens` 2,000, an evidence budget of 12,000 characters, Haiku calls paced to 10 per minute, and a dry-run cost quote before every eval. Facts rows capped at 6,000 characters in the prompt (011). In the API (Phase 5): a daily question cap (15, about $0.84 a day and $26 a month at most, 013), per-IP and input-size limits, a 45 s model timeout and one retry. |
+| Token and request caps per answer | Partly done (006): `max_tokens` 2,000, an evidence budget of 12,000 characters, Haiku calls paced to 10 per minute, and a dry-run cost quote before every eval. Facts rows capped at 6,000 characters in the prompt (011). In the API (Phase 5): a daily question cap (15 by default, about $0.84 a day and $26 a month at most, 013; the live demo runs at 50, about $2.80 a day and $87 a month at most), per-IP and input-size limits, a 45 s model timeout and one retry. |
 | `terraform destroy` when the project is paused | Possible: `terraform/app` (the demo) and `terraform/project` (the vectors) each destroy on their own, and the budget lives in its own root. |
 
 ## Sustainability
