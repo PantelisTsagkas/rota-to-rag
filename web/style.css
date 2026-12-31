@@ -425,3 +425,97 @@ main { flex: 1; }
 .vote-no:hover { background: #F8D9D5; }
 .vote:disabled { cursor: wait; opacity: 0.6; }
 .reason { background: var(--surface); }
+
+/* Laptop and wider: two columns instead of one phone-width column. The markup and its order
+   stay the same, and nothing here applies below 1000px. */
+@media (min-width: 1000px) {
+  .page { max-width: 1160px; padding: 0 40px; }
+  .bar { padding: 24px 0; }
+  .brand-name { font-size: 22px; }
+  .tagline { font-size: 14px; }
+
+  /* Home: the question on the left, the frequent questions in a panel on the right. */
+  .home {
+    padding: 48px 0 56px 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-rows: repeat(4, auto) 1fr;
+    grid-template-areas:
+      "title  examples"
+      "lead   examples"
+      "ask    examples"
+      "notice examples"
+      ".      examples";
+    column-gap: 72px;
+    row-gap: 0;
+  }
+  .home h1 { grid-area: title; margin: 0; font-size: 52px; line-height: 1.1; }
+  .lead { grid-area: lead; margin: 16px 0 0 0; max-width: 34em; font-size: 18px; }
+  .home .ask { grid-area: ask; margin-top: 32px; }
+  .home .field { padding: 14px 14px 14px 18px; }
+  .home .field textarea { font-size: 18px; }
+  .home .send { width: 52px; height: 52px; }
+  .notice { grid-area: notice; margin-top: 20px; }
+
+  .examples {
+    grid-area: examples;
+    align-self: start;
+    gap: 8px;
+    padding: 24px 24px 12px 24px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+  }
+  .examples h2 { font-size: 16px; color: var(--ink); }
+  .examples .chips { flex-direction: column; flex-wrap: nowrap; gap: 0; }
+  .examples .chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+    padding: 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    font-size: 16px;
+    text-align: left;
+  }
+  .examples .chip:first-child { border-top: 0; }
+  .examples .chip::after { /* a chevron, drawn: decoration only, so no text for screen readers */
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin-right: 4px;
+    flex-shrink: 0;
+    border-top: 2px solid var(--accent);
+    border-right: 2px solid var(--accent);
+    transform: rotate(45deg);
+  }
+  .examples .chip:hover { color: var(--accent-dark); }
+
+  /* Answer: the question and the box for a new one on the left, the answer on the right. */
+  .result {
+    padding: 16px 0 40px 0;
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "asked  answer"
+      "follow answer";
+    gap: 20px 40px;
+    align-items: start;
+  }
+  .bubble { grid-area: asked; justify-self: start; align-self: start; max-width: 100%; }
+  #answer { grid-area: answer; min-width: 0; }
+  .follow { grid-area: follow; position: sticky; top: 24px; padding: 0; }
+  .follow .field { align-items: flex-end; }
+  .follow .field textarea { height: 96px; } /* narrow column: room for a whole question */
+  .card { padding: 32px; gap: 20px; }
+  .glance-title { font-size: 22px; }
+  .markdown { font-size: 17px; line-height: 1.6; }
+
+  .footer { padding: 24px 0 40px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .footer .privacy p { max-width: 70em; }
+}
